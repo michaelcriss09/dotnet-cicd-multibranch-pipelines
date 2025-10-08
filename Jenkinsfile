@@ -10,7 +10,7 @@ pipeline{
         SONAR_PROJECT_NAME = 'DevOps FullstackApp'
         AZURE_APP_NAME_QA = 'dotnet-app-034324545343'
         NEXUS_DNS          = credentials('nexus-dns-creds')
-        AZURE_RG           = 'rg-webapp'
+        AZURE_RG           = 'web-app-QA'
 
     }
     stages{
