@@ -6,8 +6,14 @@ terraform {
       version = "~> 3.0.0"
     }
   }
+
+  backend "s3" {
+    bucket         = "az-app-backend"      
+    key            = "Prod/terraform.tfstate"  
+    region         = "us-east-2"                                                             
+  }
 }
 
 provider "azurerm" {
-  features{}
+  features {}
 }
