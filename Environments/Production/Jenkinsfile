@@ -17,14 +17,6 @@ pipeline {
             }
         }
 
-        stage('Plan stage'){
-            steps{
-                sh """
-                terraform plan
-                """
-            }
-        }
-
         stage('Apply stage'){
             steps{
                 sh """
