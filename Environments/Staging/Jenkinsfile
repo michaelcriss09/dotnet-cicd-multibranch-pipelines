@@ -17,7 +17,6 @@ pipeline {
                 ]) {
                     dir("${env.TERRAFORM_DIR}") {
                         sh """
-                        echo "=== Terraform Init ==="
                         terraform init \
                           -backend-config="bucket=${BUCKET}" \
                           -backend-config="key=${ENVIRONMENT}/terraform.tfstate" \
