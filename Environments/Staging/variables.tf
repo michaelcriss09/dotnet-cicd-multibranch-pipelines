@@ -7,7 +7,7 @@ variable "region" {
 variable "web_app_rg" {
   description = "Nombre del resource group"
   type = string
-  default = "web-app-rg"
+  default = "web-app-QA"
 }
 
 variable "service_plan_name" {

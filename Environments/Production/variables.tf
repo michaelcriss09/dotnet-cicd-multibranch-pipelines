@@ -7,13 +7,13 @@ variable "region" {
 variable "web_app_rg" {
   description = "Nombre del resource group"
   type = string
-  default = "web-app-rg"
+  default = "web-app-PROD"
 }
 
 variable "service_plan_name" {
   description = "Nombre del plan service"  
   type = string
-  default = "plan-89389483729"
+  default = "plan-89389483728"
 }
 
 variable "win_web_app_name" {
