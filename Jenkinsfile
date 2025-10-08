@@ -2,7 +2,7 @@ pipeline {
     agent any
     
     stages {
-        stage('Trigger CI pipeline') {
+        stage('Build CI') {
             steps {
                 script {
                     def ciPipeline = 'Dotnet-project-CI'
@@ -17,7 +17,22 @@ pipeline {
             }
         }
 
-        stage('Deploy to QA') {
+        stage('QA infraestructure') {
+            steps {
+                script {
+                    def qaPipeline = 'Dotnet-infra-QA'
+                    echo "Disparando infraestructura QA: ${qaPipeline}"
+                    build job: qaPipeline,
+                          parameters: [
+                            string(name: 'BRANCH', value: 'infra-pipeline'),
+                            string(name: 'BUILD_NUMBER_PARENT', value: "${BUILD_NUMBER}")
+                          ],
+                          wait: true
+                }
+            }
+        }
+
+        stage('Deploying APP to QA') {
             steps {
                 script {
                     def qaPipeline = 'Dotnet-project-QA'
@@ -39,8 +54,23 @@ pipeline {
                 }
             }
         }
+
+        stage('PROD Infraestructure') {
+            steps {
+                script {
+                    def prodPipeline = 'Dotnet-infra-PROD'
+                    echo "Disparando infraestructua PROD: ${prodPipeline}"
+                    build job: prodPipeline,
+                          parameters: [
+                            string(name: 'BRANCH', value: 'infra-pipeline'),
+                            string(name: 'BUILD_NUMBER_PARENT', value: "${BUILD_NUMBER}")
+                          ],
+                          wait: true
+                }
+            }
+        }
         
-        stage('Deploy to PROD') {
+        stage('Deploying APP to PROD') {
             steps {
                 script {
                     def prodPipeline = 'Dotnet-project-PROD'
