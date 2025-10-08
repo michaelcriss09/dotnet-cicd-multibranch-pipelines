@@ -8,9 +8,7 @@ pipeline{
         ARTIFACT           = "FullstackApp-${BUILD_NUMBER}.zip"
         SONAR_PROJECT_KEY  = 'devops-project'
         SONAR_PROJECT_NAME = 'DevOps FullstackApp'
-        AZURE_APP_NAME_PROD = 'dotnet-app-49284920'
-        TEMPLATE_FILE = './ARM/webapp-template.json'
-        PROD_PARAMETERS_FILE = './ARM/prod-parameters.json'
+        AZURE_APP_NAME_PROD = 'dotnet-app-012322'
         NEXUS_DNS          = credentials('nexus-dns-creds')
         AZURE_RG           = 'rg-webapp'
 
@@ -42,17 +40,6 @@ pipeline{
             }
         }
 
-        stage ('Deploying ARM') {
-            steps{
-                sh """
-                az deployment group create \
-                  --resource-group ${AZURE_RG} \
-                  --template-file ${TEMPLATE_FILE} \
-                  --parameters ${PROD_PARAMETERS_FILE} \
-                  --debug
-                """
-            }
-        }
         stage('Deploy to PROD'){
             steps{
                 sh """
