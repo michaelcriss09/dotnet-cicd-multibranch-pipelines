@@ -1,0 +1,37 @@
+pipeline {
+    agent any
+    stages {
+        stage('Init stage'){
+            steps{
+                sh """
+                terraform init
+                """
+            }
+        }
+
+        stage('Validate stage'){
+            steps{
+                sh """
+                terraform validate
+                """
+            }
+        }
+
+        stage('Plan stage'){
+            steps{
+                sh """
+                terraform plan
+                """
+            }
+        }
+
+        stage('Apply stage'){
+            steps{
+                sh """
+                terraform apply -auto-approve
+                """
+            }           
+        }
+        
+    }
+}
