@@ -1,6 +1,7 @@
 pipeline {
     agent any
     environment{
+        TF_DIR = './Environments/Production'
         BUCKET_TF_STATE = 'az-app-backend'
         REGION          = 'us-east-2'
         ENVIRONMENT     = 'Prod'
@@ -9,7 +10,7 @@ pipeline {
     stages {
         stage('Init'){
             steps{
-                dir('.') {
+                dir("${TF_DIR}") {
                     sh """
                     terraform init \
                       -backend-config="bucket=${BUCKET_TF_STATE}" \
@@ -22,7 +23,7 @@ pipeline {
 
         stage('Validate'){
             steps{
-                dir('.') {
+                dir("${TF_DIR}") {
                     sh 'terraform validate'
                 }
             }
@@ -30,7 +31,7 @@ pipeline {
 
         stage('Plan'){
             steps{
-                dir('.') {
+                dir("${TF_DIR}") {
                     sh "terraform plan -input=false -out=${ENVIRONMENT}-plan.tfplan"
                 }
             }
@@ -38,7 +39,7 @@ pipeline {
         
         stage('Apply'){
             steps{
-                dir('.') {
+                dir("${TF_DIR}") {
                     sh "terraform apply -auto-approve -input=false ${ENVIRONMENT}-plan.tfplan"
                 }
             }           
