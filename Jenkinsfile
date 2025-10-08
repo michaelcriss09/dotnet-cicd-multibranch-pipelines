@@ -8,9 +8,7 @@ pipeline{
         ARTIFACT           = "FullstackApp-${BUILD_NUMBER}.zip"
         SONAR_PROJECT_KEY  = 'devops-project'
         SONAR_PROJECT_NAME = 'DevOps FullstackApp'
-        AZURE_APP_NAME_QA = 'dotnet-app-24242342'
-        TEMPLATE_FILE = './ARM/webapp-template.json'
-        QA_PARAMETERS_FILE = './ARM/qa-parameters.json'
+        AZURE_APP_NAME_QA = 'dotnet-app-034324545343'
         NEXUS_DNS          = credentials('nexus-dns-creds')
         AZURE_RG           = 'rg-webapp'
 
@@ -42,20 +40,6 @@ pipeline{
             }
         }
 
-        stage ('Deploying ARM') {
-            steps{
-                sh """
-                echo "Verificando si existen los archivos ARM..."
-                ls -la ./ARM
-
-                az deployment group create \
-                  --resource-group ${AZURE_RG} \
-                  --template-file ${TEMPLATE_FILE} \
-                  --parameters ${QA_PARAMETERS_FILE} \
-                  --debug
-                """
-            }
-        }
         stage('Deploy to QA'){
             steps{
                 sh """
