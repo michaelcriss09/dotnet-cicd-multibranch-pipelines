@@ -1,10 +1,19 @@
 pipeline {
     agent any
+    environment{
+        BUCKET_TF_STATE = 'az-app-backend'
+        REGION          = 'us-east-2'
+        ENVIRONMENT     = 'QA'
+        TF_KEY          = "${ENVIRONMENT}/terraform.tfstate"
+    }
     stages {
         stage('Init stage'){
             steps{
                 sh """
-                terraform init
+                terraform init \
+                  -backend-config="bucket=${BUCKET_TF_STATE}" \
+                  -backend-config="key=${TF_KEY}" \
+                  -backend-config="region=${REGION}"
                 """
             }
         }
@@ -17,10 +26,19 @@ pipeline {
             }
         }
 
+        stage('Plan stage'){
+            steps{
+                sh """
+                 terraform plan -input=false -out=${ENVIRONMENT}-plan.tfplan
+                """
+            }
+        }
+        
         stage('Apply stage'){
             steps{
                 sh """
-                terraform apply -auto-approve
+                terraform apply -auto-approve -input=false ${ENVIRONMENT}-plan.tfplan
+
                 """
             }           
         }

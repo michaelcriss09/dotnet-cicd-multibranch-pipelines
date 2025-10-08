@@ -22,3 +22,5 @@ terraform.tfstate.backup
 *.out
 *.tfplan
 myplan
+qa-planfile
+prod-planfile
