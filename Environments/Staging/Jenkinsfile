@@ -2,52 +2,63 @@ pipeline {
     agent any
 
     environment {
-        TERRAFORM_DIR = './Environments/Staging'  
+        TERRAFORM_DIR = './Environments/Staging'     
         AWS_REGION    = 'us-east-2'
         BUCKET        = 'az-app-backend'
         ENVIRONMENT   = 'QA'
+        TF_KEY        = "${ENVIRONMENT}/terraform.tfstate"
     }
 
     stages {
-        stage('Terraform') {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Terraform Init') {
             steps {
                 withCredentials([
-                    string(credentialsId: 'AWS_ACCESS_KEY_ID', variable: 'AWS_ACCESS_KEY_ID'),
-                    string(credentialsId: 'AWS_SECRET_ACCESS_KEY', variable: 'AWS_SECRET_ACCESS_KEY'),
+                    string(credentialsId: 'aws-access-key', variable: 'AWS_ACCESS_KEY_ID'),
+                    string(credentialsId: 'aws-secret-key', variable: 'AWS_SECRET_ACCESS_KEY'),
                     string(credentialsId: 'ARM_CLIENT_ID', variable: 'ARM_CLIENT_ID'),
                     string(credentialsId: 'ARM_CLIENT_SECRET', variable: 'ARM_CLIENT_SECRET'),
                     string(credentialsId: 'ARM_TENANT_ID', variable: 'ARM_TENANT_ID'),
                     string(credentialsId: 'ARM_SUBSCRIPTION_ID', variable: 'ARM_SUBSCRIPTION_ID')
                 ]) {
                     dir("${env.TERRAFORM_DIR}") {
-
-                        // Terraform Init
                         sh """
-                        echo "=== Terraform Init ==="
                         terraform init \
                           -backend-config="bucket=${BUCKET}" \
-                          -backend-config="key=${ENVIRONMENT}/terraform.tfstate" \
+                          -backend-config="key=${TF_KEY}" \
                           -backend-config="region=${AWS_REGION}"
                         """
-
-                        // Terraform Validate
-                        sh """
-                        echo "=== Terraform Validate ==="
-                        terraform validate
-                        """
-
-                        // Terraform Plan
-                        sh """
-                        echo "=== Terraform Plan ==="
-                        terraform plan -out=${ENVIRONMENT}-plan.tfplan -input=false
-                        """
-
-                        // Terraform Apply
-                        sh """
-                        echo "=== Terraform Apply ==="
-                        terraform apply -auto-approve -input=false ${ENVIRONMENT}-plan.tfplan
-                        """
                     }
+                }
+            }
+        }
+
+        stage('Terraform Validate') {
+            steps {
+                dir("${env.TERRAFORM_DIR}") {
+                    sh "terraform validate"
+                }
+            }
+        }
+
+        stage('Terraform Plan') {
+            steps {
+                dir("${env.TERRAFORM_DIR}") {
+                    sh "terraform plan -out=${ENVIRONMENT}-plan.tfplan -input=false"
+                }
+            }
+        }
+
+        stage('Terraform Apply') {
+            steps {
+                dir("${env.TERRAFORM_DIR}") {
+                    sh "terraform apply -auto-approve -input=false ${ENVIRONMENT}-plan.tfplan"
                 }
             }
         }
