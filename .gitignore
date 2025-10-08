@@ -24,3 +24,4 @@ terraform.tfstate.backup
 myplan
 qa-planfile
 prod-planfile
+tfplan
