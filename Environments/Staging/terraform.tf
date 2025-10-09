@@ -9,7 +9,7 @@ terraform {
 
   backend "s3" {
     bucket         = "az-app-backend"      
-    key            = "QA/QA-terraform.tfstate"  
+    key            = "QA/terraform.tfstate"  
     region         = "us-east-2"                                                             
   }
 }
